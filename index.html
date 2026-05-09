@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的第一个计算器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            /* 让计算器在页面正中央 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;          /* 占满整个窗口高度 */
+            background: #1a1a2e;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        .calculator {
+            width: 320px;
+            background: #16213e;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 显示屏 */
+        .display {
+            width: 100%;
+            height: 70px;
+            background: #0f3460;
+            color: #e0e0e0;
+            font-size: 32px;
+            text-align: right;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            outline: none;
+            font-family: "Consolas", "Courier New", monospace;
+        }
+
+        /* 按钮网格 */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);  /* 4 列等宽 */
+            gap: 8px;                                /* 按钮间距 */
+        }
+
+        button {
+            height: 56px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;  /* 点击时缩小的动画 */
+        }
+
+        button:active {
+            transform: scale(0.93);      /* 点击时缩到 93% */
+        }
+
+        /* 不同类型按钮的颜色 */
+        .number   { background: #0f3460; color: #e0e0e0; }  /* 数字：深蓝 */
+        .number:hover   { background: #1a4a8a; }
+
+        .operator { background: #e94560; color: white;    }  /* 运算符：红色 */
+        .operator:hover { background: #ff6b81; }
+
+        .equal    { background: #2ecc71; color: white;    }  /* 等号：绿色 */
+        .equal:hover    { background: #3ddb84; }
+
+        .clear    { background: #c0392b; color: white;    }  /* 清除：深红 */
+        .clear:hover    { background: #e74c3c; }
+
+        .back     { background: #7f8c8d; color: white;    }  /* 退格：灰色 */
+        .back:hover     { background: #95a5a6; }
+
+        /* 说明文字 */
+        .hint {
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 计算器外壳 ===== -->
+    <div class="calculator">
+
+        <!-- 显示屏 -->
+        <input class="display" id="display" value="0" readonly>
+
+        <!-- 按钮区域 -->
+        <div class="buttons">
+            <button class="clear"    onclick="press('C')">  C  </button>
+            <button class="operator" onclick="press('(')">  (  </button>
+            <button class="operator" onclick="press(')')">  )  </button>
+            <button class="operator" onclick="press('/')">  ÷  </button>
+
+            <button class="number"   onclick="press('7')">  7  </button>
+            <button class="number"   onclick="press('8')">  8  </button>
+            <button class="number"   onclick="press('9')">  9  </button>
+            <button class="operator" onclick="press('*')">  ×  </button>
+
+            <button class="number"   onclick="press('4')">  4  </button>
+            <button class="number"   onclick="press('5')">  5  </button>
+            <button class="number"   onclick="press('6')">  6  </button>
+            <button class="operator" onclick="press('-')">  −  </button>
+
+            <button class="number"   onclick="press('1')">  1  </button>
+            <button class="number"   onclick="press('2')">  2  </button>
+            <button class="number"   onclick="press('3')">  3  </button>
+            <button class="operator" onclick="press('+')">  +  </button>
+
+            <button class="number"   onclick="press('0')">  0  </button>
+            <button class="number"   onclick="press('.')">  .  </button>
+            <button class="back"     onclick="backspace()"> ⌫ </button>
+            <button class="equal"    onclick="calculate()"> =  </button>
+        </div>
+
+        <div class="hint">点击按钮或按键盘数字键操作</div>
+    </div>
+
+    <script>
+        // ============================================
+        //  第一步：获取显示屏（input 元素）
+        // ============================================
+        var display = document.getElementById("display");
+
+        // ============================================
+        //  第二步：处理按钮点击
+        // ============================================
+        function press(key) {
+            // C 键：清零
+            if (key === "C") {
+                display.value = "0";
+                return;
+            }
+            // 如果当前显示是 "0"，先清掉再追加
+            if (display.value === "0") {
+                display.value = key;
+            } else {
+                display.value = display.value + key;
+            }
+        }
+
+        // ============================================
+        //  第三步：退格功能
+        // ============================================
+        function backspace() {
+            var current = display.value;
+            // 删掉最后一个字符
+            display.value = current.length > 1
+                ? current.slice(0, -1)
+                : "0";
+        }
+
+        // ============================================
+        //  第四步：计算结果（= 按钮）
+        // ============================================
+        function calculate() {
+            try {
+                var result = eval(display.value);
+                display.value = result;
+            } catch (e) {
+                display.value = "错误";
+                // 0.8 秒后恢复
+                setTimeout(function () {
+                    display.value = "0";
+                }, 800);
+            }
+        }
+
+        // ============================================
+        //  第五步：支持键盘输入
+        // ============================================
+        document.addEventListener("keydown", function (e) {
+            var key = e.key;
+
+            if (key >= "0" && key <= "9") { press(key); }        // 数字键
+            if (key === ".")              { press("."); }        // 小数点
+            if (key === "+")              { press("+"); }        // 加
+            if (key === "-")              { press("-"); }        // 减
+            if (key === "*")              { press("*"); }        // 乘
+            if (key === "/")              { e.preventDefault(); press("/"); }  // 除
+            if (key === "(")              { press("("); }
+            if (key === ")")              { press(")"); }
+            if (key === "Enter" || key === "=") { calculate(); } // 回车=等号
+            if (key === "Backspace")      { backspace(); }       // 退格
+            if (key === "Escape" || key === "c" || key === "C") {
+                display.value = "0";                             // Esc=清除
+            }
+        });
+    </script>
+
+</body>
+</html>
